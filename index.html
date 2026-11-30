@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Excel Graph Studio - グラフ作成アプリ</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Excel (.xlsx/.xls) 読み込み用ライブラリ（オフライン時は内蔵フォールバックパーサで.xlsx/.csvに対応） -->
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <script defer src="src/parser.js"></script>
+  <script defer src="src/chart.js"></script>
+  <script defer src="src/office-bridge.js"></script>
+  <script defer src="src/app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M3 3v18h18" />
+          <path d="M7 15l4-5 4 3 5-7" />
+        </svg>
+      </div>
+      <div>
+        <h1>Excel Graph Studio</h1>
+        <p class="brand-sub">ブラウザ完結・複数系列対応 グラフ作成ツール</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="btn-sample" class="btn btn-secondary" type="button">サンプルデータ読込</button>
+      <button id="btn-reset" class="btn btn-ghost" type="button">リセット</button>
+      <div class="divider-v" aria-hidden="true"></div>
+      <button id="btn-copy-image" class="btn btn-secondary" type="button" disabled title="WordやPowerPointにCtrl+Vで直接貼り付けできる高画質PNGをコピー">Word/PPTにコピー</button>
+      <button id="btn-office-insert" class="btn btn-secondary office-only" type="button" hidden>Officeに新規挿入</button>
+      <button id="btn-office-update" class="btn btn-primary office-only" type="button" hidden>選択グラフを更新</button>
+      <button id="btn-save-project" class="btn btn-ghost" type="button" disabled title="再編集用の状態JSONファイルを保存">状態保存</button>
+      <button id="btn-export-svg" class="btn btn-secondary" type="button" disabled>SVG 保存</button>
+      <button id="btn-export-png" class="btn btn-primary" type="button" disabled>PNG 保存 (高画質)</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 左：設定パネル -->
+    <aside class="sidebar">
+      <!-- 1. データ読み込み -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>1. データ読み込み</h2>
+          <span class="badge" id="file-count-badge">0 ファイル</span>
+        </div>
+
+        <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Excel、CSV、または保存済みグラフファイルをドロップまたは選択">
+          <input id="file-input" type="file" accept=".xlsx,.xls,.csv,.tsv,.json,.svg" multiple hidden />
+          <div class="drop-icon">📊</div>
+          <p class="drop-title">Excel / CSV / 状態ファイルをドロップ</p>
+          <p class="drop-sub">またはクリックして選択（.json / 保存した .svg の再編集も可）</p>
+        </div>
+
+        <div id="dataset-list" class="dataset-list"></div>
+
+        <details id="preview-details" class="preview-details" hidden>
+          <summary>データプレビュー（先頭5行）</summary>
+          <div class="preview-controls">
+            <label for="preview-source-select">表示対象:</label>
+            <select id="preview-source-select"></select>
+          </div>
+          <div id="preview-table-wrap" class="preview-table-wrap"></div>
+        </details>
+      </section>
+
+      <!-- 2. データ系列（複数系列） -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>2. データ系列（複数同時プロット）</h2>
+          <div class="head-btns">
+            <button id="btn-add-all-cols" class="btn btn-xs btn-ghost" type="button" title="選択中シートの数値列をまとめて追加" disabled>全列追加</button>
+            <button id="btn-add-series" class="btn btn-xs btn-primary" type="button" disabled>＋ 系列追加</button>
+          </div>
+        </div>
+
+        <div class="bulk-width-row">
+          <label for="bulk-line-width">全体の線の太さ一括変更</label>
+          <div class="range-pair">
+            <input id="bulk-line-width" type="range" min="1" max="12" step="0.5" value="2.5" />
+            <span id="bulk-line-width-val" class="mono-val">2.5px</span>
+          </div>
+        </div>
+
+        <div id="series-list" class="series-list">
+          <div class="empty-hint">Excel / CSV を読み込むか「サンプルデータ読込」を押してください。</div>
+        </div>
+      </section>
+
+      <!-- 3. 軸の設定（X軸・Y軸） -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>3. X軸・Y軸の設定</h2>
+        </div>
+
+        <div class="axis-group">
+          <div class="axis-group-title">
+            <span>X軸（横軸）</span>
+            <button id="btn-x-auto" class="btn btn-xs btn-ghost" type="button">範囲を自動に戻す</button>
+          </div>
+          <div class="field">
+            <label for="x-label">X軸ラベル</label>
+            <input id="x-label" type="text" placeholder="例: 時間 [s]" />
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label for="x-min">最小値 (Min)</label>
+              <input id="x-min" type="number" step="any" placeholder="自動" />
+            </div>
+            <div class="field">
+              <label for="x-max">最大値 (Max)</label>
+              <input id="x-max" type="number" step="any" placeholder="自動" />
+            </div>
+            <div class="field">
+              <label for="x-step">目盛間隔</label>
+              <input id="x-step" type="number" step="any" min="0" placeholder="自動" />
+            </div>
+          </div>
+          <label class="check-row">
+            <input id="x-grid" type="checkbox" checked />
+            <span>X軸グリッド線を表示</span>
+          </label>
+          <label class="check-row">
+            <input id="x-tick-labels" type="checkbox" checked />
+            <span>X軸の数値を表示</span>
+          </label>
+        </div>
+
+        <div class="axis-group">
+          <div class="axis-group-title">
+            <span>Y軸（縦軸）</span>
+            <button id="btn-y-auto" class="btn btn-xs btn-ghost" type="button">範囲を自動に戻す</button>
+          </div>
+          <div class="field">
+            <label for="y-label">Y軸ラベル</label>
+            <input id="y-label" type="text" placeholder="例: 測定値" />
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label for="y-min">最小値 (Min)</label>
+              <input id="y-min" type="number" step="any" placeholder="自動" />
+            </div>
+            <div class="field">
+              <label for="y-max">最大値 (Max)</label>
+              <input id="y-max" type="number" step="any" placeholder="自動" />
+            </div>
+            <div class="field">
+              <label for="y-step">目盛間隔</label>
+              <input id="y-step" type="number" step="any" min="0" placeholder="自動" />
+            </div>
+          </div>
+          <label class="check-row">
+            <input id="y-grid" type="checkbox" checked />
+            <span>Y軸グリッド線を表示</span>
+          </label>
+          <label class="check-row">
+            <input id="y-tick-labels" type="checkbox" checked />
+            <span>Y軸の数値を表示</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 4. グラフ体裁・オプション -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>4. グラフ種別・体裁</h2>
+        </div>
+
+        <div class="field">
+          <label for="chart-type">グラフの種類</label>
+          <select id="chart-type">
+            <option value="scatter-line">数値 X-Y 折れ線（範囲指定に最適）</option>
+            <option value="category-line">カテゴリ折れ線（文字列ラベル向け）</option>
+            <option value="scatter">散布図（点のみ）</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="chart-title">グラフタイトル</label>
+          <input id="chart-title" type="text" placeholder="例: 実験結果の推移比較" />
+        </div>
+
+        <div class="field-row-2">
+          <div class="field">
+            <label for="legend-pos">凡例の位置</label>
+            <select id="legend-pos">
+              <option value="top">上（グラフ外）</option>
+              <option value="bottom">下（グラフ外）</option>
+              <option value="right">右（グラフ外）</option>
+              <option value="inside-tr">右上（グラフ内）</option>
+              <option value="custom">自由配置（ドラッグ移動）</option>
+              <option value="none">非表示</option>
+            </select>
+            <p class="field-hint">※ グラフ上の凡例をドラッグして自由に移動できます</p>
+          </div>
+          <div class="field">
+            <label for="aspect-ratio">比率 / サイズ</label>
+            <select id="aspect-ratio">
+              <option value="16:10">標準 (960×600)</option>
+              <option value="16:9">ワイド (1024×576)</option>
+              <option value="4:3">レポート向け (880×660)</option>
+              <option value="1:1">正方形 (720×720)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field">
+            <label for="font-scale">文字サイズ</label>
+            <select id="font-scale">
+              <option value="0.9">小</option>
+              <option value="1" selected>標準</option>
+              <option value="1.15">大</option>
+              <option value="1.3">特大</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bg-mode">背景色</label>
+            <select id="bg-mode">
+              <option value="#ffffff">白背景</option>
+              <option value="transparent">透明（SVG/PNG）</option>
+            </select>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 右：リアルタイムグラフ表示 -->
+    <section class="stage">
+      <div id="office-bar" class="office-bar" hidden>
+        <div class="office-bar-left">
+          <span id="office-host-badge" class="office-badge">Office Add-in</span>
+          <span id="office-status" class="office-status">スライド/文書上のグラフを選択すると自動読込して再編集できます</span>
+        </div>
+        <div class="office-bar-actions">
+          <button id="btn-office-insert" class="btn btn-xs btn-primary" type="button" disabled>新規挿入</button>
+          <button id="btn-office-update" class="btn btn-xs btn-secondary" type="button" disabled>選択グラフを更新</button>
+        </div>
+      </div>
+
+      <div id="warning-banner" class="warning-banner" hidden></div>
+
+      <div class="canvas-card" id="canvas-card">
+        <div id="chart-container" class="chart-container">
+          <div class="chart-placeholder">
+            <div class="placeholder-icon">📈</div>
+            <h3>ここにグラフがリアルタイム描画されます</h3>
+            <p>左側のパネルから Excel / CSV ファイルを読み込むか、<br />「サンプルデータ読込」をクリックしてください。</p>
+          </div>
+        </div>
+        <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+      </div>
+
+      <footer class="stage-status">
+        <span id="status-range">X: 自動 / Y: 自動</span>
+        <span id="status-points">系列数: 0 | 総データ点: 0</span>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

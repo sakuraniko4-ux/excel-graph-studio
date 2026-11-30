@@ -1,0 +1,13 @@
+{
+  "name": "excel-graph-studio-office-addin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Excel Graph Studio - Word / PowerPoint Office Add-in (static production deployment)",
+  "scripts": {
+    "start": "node tools/dev-server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "office-addin-dev-certs": "^2.0.0"
+  }
+}

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="TaskPaneApp">
+
+  <Id>8f4a2b6e-6d15-4c2a-9e0b-2a4a4f8c1d71</Id>
+  <Version>0.2.0.0</Version>
+  <ProviderName>Excel Graph Studio</ProviderName>
+  <DefaultLocale>ja-JP</DefaultLocale>
+  <DisplayName DefaultValue="Excel Graph Studio"/>
+  <Description DefaultValue="Word / PowerPointでExcel Graph Studioのグラフを作成・編集します。"/>
+  <SupportUrl DefaultValue="https://YOUR-DOMAIN.example/"/>
+
+  <AppDomains>
+    <AppDomain>https://YOUR-DOMAIN.example</AppDomain>
+  </AppDomains>
+
+  <Hosts>
+    <Host Name="Document"/>
+    <Host Name="Presentation"/>
+  </Hosts>
+
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://YOUR-DOMAIN.example/index.html"/>
+  </DefaultSettings>
+
+  <Permissions>ReadWriteDocument</Permissions>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+                    xsi:type="VersionOverridesV1_0">
+    <Description resid="residDescription"/>
+    <Requirements>
+      <bt:Sets DefaultMinVersion="1.1">
+        <bt:Set Name="WordApi"/>
+        <bt:Set Name="PowerPointApi"/>
+      </bt:Sets>
+    </Requirements>
+    <Hosts>
+      <Host xsi:type="Document">
+        <DesktopFormFactor>
+          <FunctionFile resid="residFunctionFile"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="ExcelGraphStudioGroupWord">
+                <Label resid="residGroupLabel"/>
+                <Control xsi:type="Button" id="ExcelGraphStudioTaskpaneWord">
+                  <Label resid="residButtonLabel"/>
+                  <Supertip><Title resid="residButtonLabel"/><Description resid="residButtonDescription"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="residIcon16"/>
+                    <bt:Image size="32" resid="residIcon32"/>
+                    <bt:Image size="80" resid="residIcon80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane"><SourceLocation resid="residTaskpaneUrl"/></Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+      <Host xsi:type="Presentation">
+        <DesktopFormFactor>
+          <FunctionFile resid="residFunctionFile"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="ExcelGraphStudioGroupPowerPoint">
+                <Label resid="residGroupLabel"/>
+                <Control xsi:type="Button" id="ExcelGraphStudioTaskpanePowerPoint">
+                  <Label resid="residButtonLabel"/>
+                  <Supertip><Title resid="residButtonLabel"/><Description resid="residButtonDescription"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="residIcon16"/>
+                    <bt:Image size="32" resid="residIcon32"/>
+                    <bt:Image size="80" resid="residIcon80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane"><SourceLocation resid="residTaskpaneUrl"/></Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="residIcon16" DefaultValue="https://YOUR-DOMAIN.example/office-addin/icon-16.png"/>
+        <bt:Image id="residIcon32" DefaultValue="https://YOUR-DOMAIN.example/office-addin/icon-32.png"/>
+        <bt:Image id="residIcon80" DefaultValue="https://YOUR-DOMAIN.example/office-addin/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="residTaskpaneUrl" DefaultValue="https://YOUR-DOMAIN.example/index.html"/>
+        <bt:Url id="residFunctionFile" DefaultValue="https://YOUR-DOMAIN.example/office-addin/function-file.html"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="residGroupLabel" DefaultValue="Excel Graph Studio"/>
+        <bt:String id="residButtonLabel" DefaultValue="グラフ編集"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="residDescription" DefaultValue="Excel Graph Studioのグラフ編集Task Pane"/>
+        <bt:String id="residButtonDescription" DefaultValue="Excel Graph Studioを開いてグラフを作成・編集します。"/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>
