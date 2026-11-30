@@ -15,7 +15,7 @@
   <SupportUrl DefaultValue="https://sakuraniko4-ux.github.io/excel-graph-studio/"/>
 
   <AppDomains>
-    <AppDomain>https://https://sakuraniko4-ux.github.io</AppDomain>
+    <AppDomain>https://sakuraniko4-ux.github.io</AppDomain>
   </AppDomains>
 
   <Hosts>
@@ -24,7 +24,7 @@
   </Hosts>
 
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://https://sakuraniko4-ux.github.io/excel-graph-studio/index.html"/>
+    <SourceLocation DefaultValue="https://sakuraniko4-ux.github.io/excel-graph-studio/index.html"/>
   </DefaultSettings>
 
   <Permissions>ReadWriteDocument</Permissions>
@@ -98,13 +98,13 @@
 
     <Resources>
       <bt:Images>
-        <bt:Image id="residIcon16" DefaultValue="https://https://sakuraniko4-ux.github.io/excel-graph-studio/office-addin/icon-16.png"/>
-        <bt:Image id="residIcon32" DefaultValue="https://https://sakuraniko4-ux.github.io/excel-graph-studio/office-addin/icon-32.png"/>
-        <bt:Image id="residIcon80" DefaultValue="https://https://sakuraniko4-ux.github.io/excel-graph-studio/office-addin/icon-80.png"/>
+        <bt:Image id="residIcon16" DefaultValue="https://sakuraniko4-ux.github.io/excel-graph-studio/office-addin/icon-16.png"/>
+        <bt:Image id="residIcon32" DefaultValue="https://sakuraniko4-ux.github.io/excel-graph-studio/office-addin/icon-32.png"/>
+        <bt:Image id="residIcon80" DefaultValue="https://sakuraniko4-ux.github.io/excel-graph-studio/office-addin/icon-80.png"/>
       </bt:Images>
       <bt:Urls>
-        <bt:Url id="residTaskpaneUrl" DefaultValue="https://https://sakuraniko4-ux.github.io/excel-graph-studio/index.html"/>
-        <bt:Url id="residFunctionFile" DefaultValue="https://https://sakuraniko4-ux.github.io/excel-graph-studio/office-addin/function-file.html"/>
+        <bt:Url id="residTaskpaneUrl" DefaultValue="https://sakuraniko4-ux.github.io/excel-graph-studio/index.html"/>
+        <bt:Url id="residFunctionFile" DefaultValue="https://sakuraniko4-ux.github.io/excel-graph-studio/office-addin/function-file.html"/>
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="residGroupLabel" DefaultValue="Excel Graph Studio"/>
